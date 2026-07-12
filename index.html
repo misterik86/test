@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CRM Юриста — Прототип сайта</title>
+    <!-- Font Awesome для иконок -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #f0f4f9;
+            color: #1e293b;
+            padding: 24px;
+            transition: background 0.3s, color 0.3s;
+        }
+        body.dark {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .header-left h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-left p {
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+        .btn:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59,130,246,0.3);
+        }
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .btn-secondary:hover {
+            background: #cbd5e1;
+            box-shadow: none;
+        }
+        .btn-danger {
+            background: #ef4444;
+        }
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        .theme-toggle {
+            background: transparent;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: #64748b;
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .stat-card {
+            background: white;
+            padding: 18px 20px;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border-left: 5px solid #94a3b8;
+            transition: 0.2s;
+        }
+        body.dark .stat-card {
+            background: #1e293b;
+        }
+        .stat-card .label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+        }
+        .stat-card .count {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+        .stat-card.status-new { border-left-color: #3b82f6; }
+        .stat-card.status-work { border-left-color: #f59e0b; }
+        .stat-card.status-closed { border-left-color: #10b981; }
+        .stat-card.status-total { border-left-color: #8b5cf6; }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        .toolbar .search-box {
+            flex: 1;
+            min-width: 200px;
+            display: flex;
+            background: white;
+            border-radius: 40px;
+            padding: 4px 4px 4px 16px;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        body.dark .toolbar .search-box {
+            background: #1e293b;
+        }
+        .toolbar .search-box input {
+            border: none;
+            padding: 10px 0;
+            font-size: 0.95rem;
+            background: transparent;
+            width: 100%;
+            outline: none;
+            color: inherit;
+        }
+        .toolbar .search-box i {
+            color: #94a3b8;
+        }
+        .filter-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            background: #e2e8f0;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #1e293b;
+        }
+        body.dark .filter-btn {
+            background: #334155;
+            color: #e2e8f0;
+        }
+        .filter-btn.active {
+            background: #3b82f6;
+            color: white;
+        }
+        .filter-btn.active:hover {
+            background: #2563eb;
+        }
+        .filter-btn:hover {
+            background: #cbd5e1;
+        }
+
+        /* Table */
+        .table-wrapper {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+            overflow-x: auto;
+            padding: 4px 0;
+        }
+        body.dark .table-wrapper {
+            background: #1e293b;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+        th {
+            text-align: left;
+            padding: 16px 20px;
+            background: #f8fafc;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            user-select: none;
+            transition: 0.2s;
+        }
+        body.dark th {
+            background: #0f172a;
+            color: #94a3b8;
+        }
+        th:hover {
+            background: #e9edf2;
+        }
+        body.dark th:hover {
+            background: #1e293b;
+        }
+        th i {
+            margin-left: 6px;
+            font-size: 0.7rem;
+        }
+        td {
+            padding: 14px 20px;
+            border-top: 1px solid #e9edf2;
+            vertical-align: middle;
+        }
+        body.dark td {
+            border-top-color: #334155;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-right: 8px;
+        }
+        .status-badge.new { background: #dbeafe; color: #1d4ed8; }
+        .status-badge.work { background: #fef3c7; color: #b45309; }
+        .status-badge.closed { background: #d1fae5; color: #047857; }
+        body.dark .status-badge.new { background: #1e3a5f; color: #93bbfc; }
+        body.dark .status-badge.work { background: #5f3a1e; color: #fbbf24; }
+        body.dark .status-badge.closed { background: #1a3a2a; color: #34d399; }
+
+        select.status-select {
+            padding: 4px 8px;
+            border-radius: 40px;
+            border: 1px solid #d1d5db;
+            background: white;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        body.dark select.status-select {
+            background: #0f172a;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+        .action-btns {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .action-btns button {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: #64748b;
+            transition: 0.2s;
+        }
+        .action-btns button:hover {
+            color: #3b82f6;
+        }
+        .action-btns .delete-btn:hover {
+            color: #ef4444;
+        }
+        .edit-mode input {
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 0.9rem;
+            background: white;
+            width: 100%;
+            max-width: 200px;
+        }
+        body.dark .edit-mode input {
+            background: #0f172a;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        body.dark .modal {
+            background: #1e293b;
+        }
+        .modal h2 {
+            margin-bottom: 20px;
+        }
+        .modal label {
+            display: block;
+            margin-top: 16px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .modal input, .modal select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+            font-size: 1rem;
+            margin-top: 4px;
+            background: white;
+        }
+        body.dark .modal input, body.dark .modal select {
+            background: #0f172a;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+        .modal .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            justify-content: flex-end;
+        }
+        .modal .btn-group .btn {
+            flex: 1;
+            justify-content: center;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #94a3b8;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .header { flex-direction: column; align-items: stretch; }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .filter-group { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Шапка -->
+    <div class="header">
+        <div class="header-left">
+            <h1><i class="fas fa-gavel" style="color: #3b82f6;"></i> CRM Юриста</h1>
+            <p>Управление клиентами и статусами дел</p>
+        </div>
+        <div class="header-actions">
+            <button class="theme-toggle" id="themeToggle" title="Сменить тему"><i class="fas fa-moon"></i></button>
+            <button class="btn" id="addClientBtn"><i class="fas fa-plus"></i> Добавить</button>
+        </div>
+    </div>
+
+    <!-- Счётчики -->
+    <div class="stats" id="statsContainer">
+        <div class="stat-card status-new"><div class="label">Новые</div><div class="count" id="countNew">0</div></div>
+        <div class="stat-card status-work"><div class="label">В работе</div><div class="count" id="countWork">0</div></div>
+        <div class="stat-card status-closed"><div class="label">Закрытые</div><div class="count" id="countClosed">0</div></div>
+        <div class="stat-card status-total"><div class="label">Всего</div><div class="count" id="countTotal">0</div></div>
+    </div>
+
+    <!-- Панель инструментов -->
+    <div class="toolbar">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Поиск по имени или телефону...">
+        </div>
+        <div class="filter-group">
+            <button class="filter-btn active" data-filter="all">Все</button>
+            <button class="filter-btn" data-filter="Новый">Новые</button>
+            <button class="filter-btn" data-filter="В работе">В работе</button>
+            <button class="filter-btn" data-filter="Закрыт">Закрытые</button>
+        </div>
+        <button class="btn btn-secondary" id="resetDemoBtn"><i class="fas fa-undo"></i> Сброс</button>
+    </div>
+
+    <!-- Таблица -->
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th data-sort="name">Имя <i class="fas fa-sort"></i></th>
+                    <th data-sort="phone">Телефон <i class="fas fa-sort"></i></th>
+                    <th data-sort="status">Статус <i class="fas fa-sort"></i></th>
+                    <th style="width: 140px;">Действия</th>
+                </tr>
+            </thead>
+            <tbody id="clientsTableBody">
+                <!-- динамически -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Модалка добавления -->
+<div class="modal-overlay" id="addModal">
+    <div class="modal">
+        <h2><i class="fas fa-user-plus"></i> Новый клиент</h2>
+        <form id="addClientForm">
+            <label>Имя *</label>
+            <input type="text" id="clientName" placeholder="Иван Петров" required>
+            <label>Телефон *</label>
+            <input type="tel" id="clientPhone" placeholder="+7 999 123-45-67" required>
+            <label>Статус</label>
+            <select id="clientStatus">
+                <option value="Новый">Новый</option>
+                <option value="В работе">В работе</option>
+                <option value="Закрыт">Закрыт</option>
+            </select>
+            <div class="btn-group">
+                <button type="button" class="btn btn-secondary" id="cancelModalBtn">Отмена</button>
+                <button type="submit" class="btn">Добавить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Модалка редактирования -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal">
+        <h2><i class="fas fa-edit"></i> Редактировать клиента</h2>
+        <form id="editClientForm">
+            <input type="hidden" id="editClientId">
+            <label>Имя *</label>
+            <input type="text" id="editClientName" required>
+            <label>Телефон *</label>
+            <input type="tel" id="editClientPhone" required>
+            <div class="btn-group">
+                <button type="button" class="btn btn-secondary" id="cancelEditBtn">Отмена</button>
+                <button type="submit" class="btn">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ========== МОДЕЛЬ ДАННЫХ ==========
+        const STORAGE_KEY = 'lawyer_clients_advanced';
+        const defaultClients = [
+            { id: 1, name: 'Анна Смирнова', phone: '+7 916 111-22-33', status: 'Новый' },
+            { id: 2, name: 'Игорь Петров', phone: '+7 925 444-55-66', status: 'В работе' },
+            { id: 3, name: 'Ольга Васильева', phone: '+7 903 777-88-99', status: 'Закрыт' },
+            { id: 4, name: 'Дмитрий Козлов', phone: '+7 909 000-11-22', status: 'Новый' },
+        ];
+
+        let clients = [];
+        let currentFilter = 'all';
+        let currentSearch = '';
+        let sortField = 'name';
+        let sortAsc = true;
+
+        function loadData() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                try {
+                    clients = JSON.parse(stored);
+                    if (!clients.length) clients = JSON.parse(JSON.stringify(defaultClients));
+                } catch (e) {
+                    clients = JSON.parse(JSON.stringify(defaultClients));
+                }
+            } else {
+                clients = JSON.parse(JSON.stringify(defaultClients));
+            }
+            saveData();
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+        }
+
+        function getNextId() {
+            return clients.length ? Math.max(...clients.map(c => c.id)) + 1 : 1;
+        }
+
+        // ========== ФИЛЬТРАЦИЯ, ПОИСК, СОРТИРОВКА ==========
+        function getFilteredClients() {
+            let result = clients;
+            // Фильтр по статусу
+            if (currentFilter !== 'all') {
+                result = result.filter(c => c.status === currentFilter);
+            }
+            // Поиск
+            if (currentSearch.trim()) {
+                const q = currentSearch.trim().toLowerCase();
+                result = result.filter(c =>
+                    c.name.toLowerCase().includes(q) ||
+                    c.phone.toLowerCase().includes(q)
+                );
+            }
+            // Сортировка
+            result.sort((a, b) => {
+                let valA = a[sortField]?.toString().toLowerCase() || '';
+                let valB = b[sortField]?.toString().toLowerCase() || '';
+                if (sortField === 'id') { valA = a.id; valB = b.id; }
+                if (valA < valB) return sortAsc ? -1 : 1;
+                if (valA > valB) return sortAsc ? 1 : -1;
+                return 0;
+            });
+            return result;
+        }
+
+        // ========== РЕНДЕРИНГ ==========
+        function renderStats() {
+            const counts = { 'Новый': 0, 'В работе': 0, 'Закрыт': 0 };
+            clients.forEach(c => { if (counts.hasOwnProperty(c.status)) counts[c.status]++; });
+            document.getElementById('countNew').textContent = counts['Новый'];
+            document.getElementById('countWork').textContent = counts['В работе'];
+            document.getElementById('countClosed').textContent = counts['Закрыт'];
+            document.getElementById('countTotal').textContent = clients.length;
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('clientsTableBody');
+            const filtered = getFilteredClients();
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="empty-state">😕 Ничего не найдено</td></tr>`;
+                return;
+            }
+
+            let html = '';
+            filtered.forEach(client => {
+                const statusClass = client.status === 'Новый' ? 'new' :
+                                    client.status === 'В работе' ? 'work' : 'closed';
+                html += `
+                    <tr data-id="${client.id}">
+                        <td><strong>${escapeHtml(client.name)}</strong></td>
+                        <td>${escapeHtml(client.phone)}</td>
+                        <td>
+                            <span class="status-badge ${statusClass}">${escapeHtml(client.status)}</span>
+                            <select class="status-select" data-id="${client.id}">
+                                <option value="Новый" ${client.status === 'Новый' ? 'selected' : ''}>Новый</option>
+                                <option value="В работе" ${client.status === 'В работе' ? 'selected' : ''}>В работе</option>
+                                <option value="Закрыт" ${client.status === 'Закрыт' ? 'selected' : ''}>Закрыт</option>
+                            </select>
+                        </td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="edit-btn" data-id="${client.id}" title="Редактировать"><i class="fas fa-pen"></i></button>
+                                <button class="delete-btn" data-id="${client.id}" title="Удалить"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+
+            // События для селектов статуса
+            document.querySelectorAll('.status-select').forEach(select => {
+                select.addEventListener('change', function() {
+                    const id = parseInt(this.dataset.id);
+                    const newStatus = this.value;
+                    const client = clients.find(c => c.id === id);
+                    if (client) {
+                        client.status = newStatus;
+                        saveData();
+                        renderAll();
+                    }
+                });
+            });
+
+            // События для кнопок удаления
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.dataset.id);
+                    if (confirm('Удалить клиента?')) {
+                        clients = clients.filter(c => c.id !== id);
+                        saveData();
+                        renderAll();
+                    }
+                });
+            });
+
+            // События для кнопок редактирования
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.dataset.id);
+                    const client = clients.find(c => c.id === id);
+                    if (client) openEditModal(client);
+                });
+            });
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function renderAll() {
+            renderStats();
+            renderTable();
+            updateSortIcons();
+        }
+
+        // ========== СОРТИРОВКА ==========
+        function updateSortIcons() {
+            document.querySelectorAll('th[data-sort]').forEach(th => {
+                const field = th.dataset.sort;
+                const icon = th.querySelector('i');
+                if (field === sortField) {
+                    icon.className = `fas fa-sort-${sortAsc ? 'up' : 'down'}`;
+                } else {
+                    icon.className = 'fas fa-sort';
+                }
+            });
+        }
+
+        document.querySelectorAll('th[data-sort]').forEach(th => {
+            th.addEventListener('click', function() {
+                const field = this.dataset.sort;
+                if (field === sortField) {
+                    sortAsc = !sortAsc;
+                } else {
+                    sortField = field;
+                    sortAsc = true;
+                }
+                renderAll();
+            });
+        });
+
+        // ========== ПОИСК ==========
+        document.getElementById('searchInput').addEventListener('input', function() {
+            currentSearch = this.value;
+            renderAll();
+        });
+
+        // ========== ФИЛЬТРЫ ==========
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentFilter = this.dataset.filter;
+                renderAll();
+            });
+        });
+
+        // ========== МОДАЛКА ДОБАВЛЕНИЯ ==========
+        const addModal = document.getElementById('addModal');
+        const addBtn = document.getElementById('addClientBtn');
+        const cancelBtn = document.getElementById('cancelModalBtn');
+        const addForm = document.getElementById('addClientForm');
+
+        function openAddModal() {
+            addModal.classList.add('active');
+            document.getElementById('clientName').value = '';
+            document.getElementById('clientPhone').value = '';
+            document.getElementById('clientStatus').value = 'Новый';
+            document.getElementById('clientName').focus();
+        }
+
+        function closeAddModal() {
+            addModal.classList.remove('active');
+        }
+
+        addBtn.addEventListener('click', openAddModal);
+        cancelBtn.addEventListener('click', closeAddModal);
+        addModal.addEventListener('click', function(e) { if (e.target === addModal) closeAddModal(); });
+
+        addForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('clientName').value.trim();
+            const phone = document.getElementById('clientPhone').value.trim();
+            const status = document.getElementById('clientStatus').value;
+            if (!name || !phone) {
+                alert('Заполните имя и телефон.');
+                return;
+            }
+            clients.push({ id: getNextId(), name, phone, status });
+            saveData();
+            renderAll();
+            closeAddModal();
+        });
+
+        // ========== МОДАЛКА РЕДАКТИРОВАНИЯ ==========
+        const editModal = document.getElementById('editModal');
+        const editForm = document.getElementById('editClientForm');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+
+        function openEditModal(client) {
+            document.getElementById('editClientId').value = client.id;
+            document.getElementById('editClientName').value = client.name;
+            document.getElementById('editClientPhone').value = client.phone;
+            editModal.classList.add('active');
+        }
+
+        function closeEditModal() {
+            editModal.classList.remove('active');
+        }
+
+        cancelEditBtn.addEventListener('click', closeEditModal);
+        editModal.addEventListener('click', function(e) { if (e.target === editModal) closeEditModal(); });
+
+        editForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('editClientId').value);
+            const name = document.getElementById('editClientName').value.trim();
+            const phone = document.getElementById('editClientPhone').value.trim();
+            if (!name || !phone) {
+                alert('Заполните все поля.');
+                return;
+            }
+            const client = clients.find(c => c.id === id);
+            if (client) {
+                client.name = name;
+                client.phone = phone;
+                saveData();
+                renderAll();
+                closeEditModal();
+            }
+        });
+
+        // ========== СБРОС ДЕМО ==========
+        document.getElementById('resetDemoBtn').addEventListener('click', function() {
+            if (confirm('Сбросить все данные к начальному состоянию?')) {
+                clients = JSON.parse(JSON.stringify(defaultClients));
+                saveData();
+                renderAll();
+                document.getElementById('searchInput').value = '';
+                currentSearch = '';
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                document.querySelector('.filter-btn[data-filter="all"]').classList.add('active');
+                currentFilter = 'all';
+            }
+        });
+
+        // ========== ТЕМА ==========
+        const themeToggle = document.getElementById('themeToggle');
+        let darkMode = localStorage.getItem('darkMode') === 'true';
+        if (darkMode) document.body.classList.add('dark');
+        themeToggle.addEventListener('click', function() {
+            darkMode = !darkMode;
+            document.body.classList.toggle('dark');
+            localStorage.setItem('darkMode', darkMode);
+            themeToggle.innerHTML = darkMode ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+        });
+
+        // ========== ИНИЦИАЛИЗАЦИЯ ==========
+        loadData();
+        renderAll();
+    })();
+</script>
+</body>
+</html>
